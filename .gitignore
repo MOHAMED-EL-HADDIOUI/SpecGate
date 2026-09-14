@@ -2,7 +2,7 @@
 /target/
 **/*.rs.bk
 *.pdb
-Cargo.lock
+# NOTE: Cargo.lock is intentionally tracked (binary crate) — CI builds with --locked.
 
 # SpecGate evidence and runtime
 .specgate/
