@@ -1,0 +1,43 @@
+version: "1"
+
+spec:
+  id: specgate-self-verification
+  version: "1"
+  name: "SpecGate Self-Verification Specification"
+  description: |
+    Executable specification for SpecGate's own codebase quality and correctness.
+    This spec verifies SpecGate can verify itself.
+
+target:
+  repository: .
+  paths:
+    - crates/specgate-core/src/lib.rs
+    - crates/specgate-verifier/src/lib.rs
+    - crates/specgate-cli/src/main.rs
+  language: rust
+
+requirements:
+  - id: deterministic-verification
+    type: invariant
+    description: "Given identical inputs (spec, code, seed), verification produces identical results"
+    severity: critical
+
+  - id: no-false-pass
+    type: invariant
+    description: "INCONCLUSIVE status must never be converted to PASS"
+    severity: critical
+
+  - id: sandbox-isolation
+    type: property
+    description: "Untrusted code executes in isolated sandbox with resource limits"
+    severity: critical
+
+  - id: evidence-integrity
+    type: property
+    description: "Evidence bundles are cryptographically chained and tamper-evident"
+    severity: high
+
+  - id: build-success
+    type: example
+    description: "Workspace builds successfully without errors"
+    severity: critical

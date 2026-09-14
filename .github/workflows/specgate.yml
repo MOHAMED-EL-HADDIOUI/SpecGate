@@ -25,18 +25,22 @@ jobs:
         with:
           toolchain: stable
       
-      - name: Install SpecGate
+      - name: Build SpecGate
         run: |
-          cargo install --path crates/specgate-cli --locked
+          cargo build --release --locked
+      
+      - name: Run tests
+        run: |
+          cargo test --workspace --lib
       
       - name: Validate specification
         run: |
-          specgate validate specgate.yaml
+          ./target/release/specgate validate specgate.yaml
       
       - name: Run verification pipeline
         id: verify
         run: |
-          specgate verify \
+          ./target/release/specgate verify \
             --spec specgate.yaml \
             --ci github \
             --base ${{ github.event.pull_request.base.sha || 'HEAD~1' }} \
