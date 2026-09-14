@@ -1,0 +1,13 @@
+[package]
+name = "specgate-report"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+specgate-core = { path = "../specgate-core" }
+specgate-evidence = { path = "../specgate-evidence" }
+colored = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,58 @@
+name: SpecGate Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+  push:
+    branches:
+      - main
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    name: Executable Specification Verification
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Install Rust toolchain
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      
+      - name: Install SpecGate
+        run: |
+          cargo install --path crates/specgate-cli --locked
+      
+      - name: Validate specification
+        run: |
+          specgate validate specgate.yaml
+      
+      - name: Run verification pipeline
+        id: verify
+        run: |
+          specgate verify \
+            --spec specgate.yaml \
+            --ci github \
+            --base ${{ github.event.pull_request.base.sha || 'HEAD~1' }} \
+            --head ${{ github.sha }}
+        continue-on-error: true
+      
+      - name: Upload evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: specgate-evidence
+          path: .specgate/evidence.db
+          retention-days: 30
+      
+      - name: Block merge on failure
+        if: steps.verify.outcome == 'failure'
+        run: |
+          echo "::error title=SpecGate Failed::Specification violations detected. Merge blocked."
+          exit 1

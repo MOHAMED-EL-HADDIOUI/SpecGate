@@ -1,0 +1,49 @@
+[workspace]
+members = [
+    "crates/specgate-core",
+    "crates/specgate-spec",
+    "crates/specgate-parser",
+    "crates/specgate-compiler",
+    "crates/specgate-git",
+    "crates/specgate-sandbox",
+    "crates/specgate-property",
+    "crates/specgate-adversarial",
+    "crates/specgate-verifier",
+    "crates/specgate-evidence",
+    "crates/specgate-ci",
+    "crates/specgate-report",
+    "crates/specgate-cli",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["SpecGate Contributors"]
+license = "Apache-2.0"
+repository = "https://github.com/specgate/specgate"
+keywords = ["verification", "specification", "testing", "ai-safety", "devops"]
+categories = ["development-tools", "software-development::testing"]
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+serde_yaml = "0.9"
+tokio = { version = "1.38", features = ["full"] }
+clap = { version = "4.5", features = ["derive", "env"] }
+thiserror = "1.0"
+anyhow = "1.0"
+uuid = { version = "1.8", features = ["v4", "serde"] }
+chrono = { version = "0.4", features = ["serde"] }
+sha2 = "0.10"
+blake3 = "1.5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+colored = "2.1"
+rand = "0.8"
+regex = "1.10"
+axum = { version = "0.7", features = ["json", "tokio"] }
+tower-http = { version = "0.5", features = ["cors", "trace"] }
+async-trait = "0.1"
+tempfile = "3.10"

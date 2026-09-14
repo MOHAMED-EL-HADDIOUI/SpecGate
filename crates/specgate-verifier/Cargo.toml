@@ -1,0 +1,26 @@
+[package]
+name = "specgate-verifier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+specgate-core = { path = "../specgate-core" }
+specgate-spec = { path = "../specgate-spec" }
+specgate-parser = { path = "../specgate-parser" }
+specgate-compiler = { path = "../specgate-compiler" }
+specgate-git = { path = "../specgate-git" }
+specgate-sandbox = { path = "../specgate-sandbox" }
+specgate-property = { path = "../specgate-property" }
+specgate-adversarial = { path = "../specgate-adversarial" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+sha2 = { workspace = true }
+tokio = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+rand = { workspace = true }
+async-trait = { workspace = true }

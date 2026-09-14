@@ -1,0 +1,35 @@
+[package]
+name = "specgate-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "specgate"
+path = "src/main.rs"
+
+[dependencies]
+specgate-core = { path = "../specgate-core" }
+specgate-spec = { path = "../specgate-spec" }
+specgate-parser = { path = "../specgate-parser" }
+specgate-compiler = { path = "../specgate-compiler" }
+specgate-git = { path = "../specgate-git" }
+specgate-sandbox = { path = "../specgate-sandbox" }
+specgate-property = { path = "../specgate-property" }
+specgate-adversarial = { path = "../specgate-adversarial" }
+specgate-verifier = { path = "../specgate-verifier" }
+specgate-evidence = { path = "../specgate-evidence" }
+specgate-ci = { path = "../specgate-ci" }
+specgate-report = { path = "../specgate-report" }
+clap = { workspace = true }
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+colored = { workspace = true }
+anyhow = { workspace = true }
+axum = { workspace = true }
+tower-http = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }

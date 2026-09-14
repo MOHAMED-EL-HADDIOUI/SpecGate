@@ -1,0 +1,16 @@
+[package]
+name = "specgate-compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+specgate-core = { path = "../specgate-core" }
+specgate-spec = { path = "../specgate-spec" }
+specgate-parser = { path = "../specgate-parser" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+thiserror = { workspace = true }
