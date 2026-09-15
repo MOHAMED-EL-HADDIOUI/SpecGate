@@ -25,10 +25,7 @@ pub enum ParseError {
         message: String,
     },
     #[error("Invalid expression syntax in requirement '{req_id}': '{expression}'")]
-    ExpressionSyntax {
-        req_id: String,
-        expression: String,
-    },
+    ExpressionSyntax { req_id: String, expression: String },
 }
 
 pub struct SpecParser;
@@ -53,7 +50,10 @@ impl SpecParser {
     /// Parse YAML specification string.
     pub fn parse_yaml(content: &str) -> Result<Specification, ParseError> {
         serde_yaml::from_str::<Specification>(content).map_err(|e| {
-            let (line, col) = e.location().map(|loc| (loc.line(), loc.column())).unwrap_or((1, 1));
+            let (line, col) = e
+                .location()
+                .map(|loc| (loc.line(), loc.column()))
+                .unwrap_or((1, 1));
             ParseError::Yaml {
                 line,
                 col,

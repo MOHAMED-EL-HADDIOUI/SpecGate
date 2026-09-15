@@ -1,0 +1,43 @@
+version: "1"
+
+spec:
+  id: password-reset
+  version: "3"
+  name: "Password Reset Authentication Specification"
+  description: |
+    Points at the deliberately vulnerable implementation. Verification must FAIL.
+
+target:
+  repository: .
+  paths:
+    - vulnerable.py
+  language: python
+
+requirements:
+  - id: token-expiration
+    type: invariant
+    description: "Reset tokens expire after 15 minutes"
+    expression: "token.age_seconds <= 900"
+    severity: critical
+
+  - id: single-use
+    type: property
+    description: "A reset token can only be successfully consumed once"
+    expression: "consumed_count <= 1"
+    severity: critical
+
+  - id: no-enumeration
+    type: invariant
+    description: "Reset requests reveal no information about account existence — both existing and non-existing emails must receive identical responses"
+    severity: critical
+
+  - id: password-policy
+    type: property
+    description: "Passwords must satisfy security policy: minimum 8 characters"
+    expression: "len(new_password) >= 8"
+    severity: high
+
+  - id: rate-limit
+    type: property
+    description: "Repeated reset requests from same IP are rate limited after 5 attempts per minute"
+    severity: high

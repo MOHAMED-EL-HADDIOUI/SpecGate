@@ -66,20 +66,15 @@ impl std::fmt::Display for FailureCategory {
 }
 
 /// Requirement severity classification.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize, Default)]
 #[serde(rename_all = "lowercase")]
 pub enum Severity {
     Info,
     Low,
     Medium,
+    #[default]
     High,
     Critical,
-}
-
-impl Default for Severity {
-    fn default() -> Self {
-        Self::High
-    }
 }
 
 /// Types of executable requirements.
@@ -319,7 +314,9 @@ pub struct ToolchainInfo {
 pub struct EnvironmentInfo {
     pub hostname: String,
     pub cpus: usize,
-    pub total_memory_mb: u64,
+    /// Total system memory in MB, when the platform exposes it without extra dependencies.
+    #[serde(default)]
+    pub total_memory_mb: Option<u64>,
     pub ci_env: Option<String>,
 }
 
@@ -362,6 +359,16 @@ pub struct EvidenceBundle {
     pub contracts_total: u32,
     pub contracts_passed: u32,
     pub contracts_failed: u32,
+    /// Adversarial attacks are tallied separately from requirement checks so they
+    /// can never inflate the properties passed/total counts.
+    #[serde(default)]
+    pub adversarial_total: u32,
+    #[serde(default)]
+    pub adversarial_failed: u32,
+    /// Checks that could not execute (no adapter, no live service, ...) are counted
+    /// here instead of being reported as passed.
+    #[serde(default)]
+    pub tasks_skipped: u32,
     pub counterexamples: Vec<Counterexample>,
     pub failures: Vec<FailureDetail>,
     pub task_results: Vec<TaskResult>,
@@ -459,6 +466,9 @@ mod tests {
             contracts_total: 0,
             contracts_passed: 0,
             contracts_failed: 0,
+            adversarial_total: 0,
+            adversarial_failed: 0,
+            tasks_skipped: 0,
             counterexamples: vec![],
             failures: vec![],
             task_results: vec![],

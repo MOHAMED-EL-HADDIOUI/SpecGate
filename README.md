@@ -372,7 +372,10 @@ Every verification produces a tamper-evident JSON evidence bundle:
 
 ## Benchmarks
 
-SpecGate includes a **golden corpus** of intentionally flawed implementations:
+`specgate benchmark` runs a **live** regression corpus — six vulnerable
+fixtures are each verified with the real `VerificationEngine` (seed 42) in
+an isolated temp dir, plus one secure fixture as a false-positive probe.
+Nothing is hardcoded; latencies are measured on the current machine:
 
 | Bug Type | Detected | False Positives |
 |----------|----------|-----------------|
@@ -383,10 +386,9 @@ SpecGate includes a **golden corpus** of intentionally flawed implementations:
 | Illegal state transition | ✅ | 0 |
 | Rate limit bypass | ✅ | 0 |
 
-**Detection Rate:** 100% (6/6)  
-**p50 Latency:** 8ms  
-**p95 Latency:** 16ms  
-**p99 Latency:** 18ms
+**Detection Rate:** 100% (6/6), **False positives:** 0 (measured
+2026-09-15: p50 ~133ms, p95/p99 ~151ms per case, including Python sandbox
+startup). Reproduce with `cargo run -- benchmark` or `make benchmark`.
 
 ---
 

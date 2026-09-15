@@ -73,6 +73,7 @@ pub trait Sandbox: Send + Sync {
 }
 
 /// Native process-level sandbox with timeout, environment sanitization, and output limits.
+#[derive(Debug, Clone, Copy, Default)]
 pub struct ProcessSandbox;
 
 impl ProcessSandbox {
@@ -225,7 +226,11 @@ impl Sandbox for ContainerSandbox {
             "run",
             "--rm",
             "--network",
-            if config.network_enabled { "bridge" } else { "none" },
+            if config.network_enabled {
+                "bridge"
+            } else {
+                "none"
+            },
             &mem_arg,
             "-v",
             &workdir_arg,
@@ -237,7 +242,9 @@ impl Sandbox for ContainerSandbox {
         docker_args.extend(args);
 
         let process_sandbox = ProcessSandbox::new();
-        process_sandbox.execute("docker", &docker_args, config).await
+        process_sandbox
+            .execute("docker", &docker_args, config)
+            .await
     }
 }
 
@@ -251,7 +258,9 @@ mod tests {
         let config = SandboxConfig::default();
 
         #[cfg(target_os = "windows")]
-        let res = sandbox.execute("cmd.exe", &["/C", "echo hello"], &config).await;
+        let res = sandbox
+            .execute("cmd.exe", &["/C", "echo hello"], &config)
+            .await;
 
         #[cfg(not(target_os = "windows"))]
         let res = sandbox.execute("echo", &["hello"], &config).await;
@@ -267,7 +276,10 @@ mod tests {
         let mut custom = HashMap::new();
         custom.insert("MY_SAFE_PARAM".to_string(), "123".to_string());
         custom.insert("GITHUB_SECRET_TOKEN".to_string(), "supersecret".to_string());
-        custom.insert("AWS_ACCESS_KEY_ID".to_string(), "AKIAIOSFODNN7EXAMPLE".to_string());
+        custom.insert(
+            "AWS_ACCESS_KEY_ID".to_string(),
+            "AKIAIOSFODNN7EXAMPLE".to_string(),
+        );
 
         let sanitized = ProcessSandbox::sanitize_env(&custom);
         assert!(sanitized.contains_key("MY_SAFE_PARAM"));

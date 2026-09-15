@@ -81,7 +81,8 @@ impl SpecValidator {
             }
 
             // Check if executable
-            let is_executable = req.expression.is_some() || req.input.is_some() || req.expected.is_some();
+            let is_executable =
+                req.expression.is_some() || req.input.is_some() || req.expected.is_some();
             if is_executable {
                 report.executable_count += 1;
             } else {
@@ -170,7 +171,10 @@ impl QualityAnalyzer {
                 code: "SG-SPEC-005".to_string(),
                 requirement_id: req_id.to_string(),
                 message: format!("Tautological property detected in expression: '{}'", expr),
-                suggestion: Some("Replace tautology with an assertion that can fail under invalid inputs".to_string()),
+                suggestion: Some(
+                    "Replace tautology with an assertion that can fail under invalid inputs"
+                        .to_string(),
+                ),
                 is_error: true,
             });
         }
@@ -195,11 +199,17 @@ impl ContradictionDetector {
             let lower_desc = req.description.to_lowercase();
             let lower_id = req.id.to_lowercase();
 
-            if lower_id.contains("no-enumeration") || lower_desc.contains("never reveal") || lower_desc.contains("no information about account existence") {
+            if lower_id.contains("no-enumeration")
+                || lower_desc.contains("never reveal")
+                || lower_desc.contains("no information about account existence")
+            {
                 has_no_enumeration = true;
             }
 
-            if lower_id.contains("not-found-404") || lower_desc.contains("return 404") || lower_desc.contains("unknown email -> 404") {
+            if lower_id.contains("not-found-404")
+                || lower_desc.contains("return 404")
+                || lower_desc.contains("unknown email -> 404")
+            {
                 has_missing_404 = true;
             }
 
@@ -265,8 +275,16 @@ impl SpecDiffEngine {
             modified: Vec::new(),
         };
 
-        let old_reqs: HashMap<String, &Requirement> = old_spec.requirements.iter().map(|r| (r.id.clone(), r)).collect();
-        let new_reqs: HashMap<String, &Requirement> = new_spec.requirements.iter().map(|r| (r.id.clone(), r)).collect();
+        let old_reqs: HashMap<String, &Requirement> = old_spec
+            .requirements
+            .iter()
+            .map(|r| (r.id.clone(), r))
+            .collect();
+        let new_reqs: HashMap<String, &Requirement> = new_spec
+            .requirements
+            .iter()
+            .map(|r| (r.id.clone(), r))
+            .collect();
 
         for (id, req) in &new_reqs {
             match old_reqs.get(id) {
@@ -341,8 +359,14 @@ mod tests {
 
     #[test]
     fn test_spec_diff() {
-        let mut spec1 = Specification::default();
-        spec1.spec = SpecMetadata { id: "p".to_string(), version: "1".to_string(), ..Default::default() };
+        let mut spec1 = Specification {
+            spec: SpecMetadata {
+                id: "p".to_string(),
+                version: "1".to_string(),
+                ..Default::default()
+            },
+            ..Default::default()
+        };
         spec1.requirements.push(Requirement {
             id: "r1".to_string(),
             req_type: RequirementType::Invariant,

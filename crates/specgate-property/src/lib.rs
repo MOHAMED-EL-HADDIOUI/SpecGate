@@ -28,9 +28,19 @@ pub enum Charset {
 /// Generators for property-based testing inputs.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Strategy {
-    Integer { min: i64, max: i64 },
-    Float { min: f64, max: f64 },
-    Text { min_len: usize, max_len: usize, charset: Charset },
+    Integer {
+        min: i64,
+        max: i64,
+    },
+    Float {
+        min: f64,
+        max: f64,
+    },
+    Text {
+        min_len: usize,
+        max_len: usize,
+        charset: Charset,
+    },
     Boolean,
     Email,
     Password,
@@ -124,16 +134,23 @@ impl PropertyEngine {
                 let val: f64 = rng.gen_range(*min..=*max);
                 json!(val)
             }
-            Strategy::Text { min_len, max_len, charset } => {
+            Strategy::Text {
+                min_len,
+                max_len,
+                charset,
+            } => {
                 let len = rng.gen_range(*min_len..=*max_len);
                 let text: String = match charset {
                     Charset::AlphaNumeric => (0..len)
                         .map(|_| {
-                            let chars = b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+                            let chars =
+                                b"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
                             chars[rng.gen_range(0..chars.len())] as char
                         })
                         .collect(),
-                    Charset::AsciiPrintable => (0..len).map(|_| rng.gen_range(32..126) as u8 as char).collect(),
+                    Charset::AsciiPrintable => (0..len)
+                        .map(|_| rng.gen_range(32..126) as u8 as char)
+                        .collect(),
                     Charset::Unicode => "Unicode_Sample_🌟".to_string(),
                     Charset::BoundaryAndInjection => "' OR 1=1 --".to_string(),
                 };
@@ -169,7 +186,10 @@ impl PropertyEngine {
     /// Shrinks a failing counterexample down to its minimal reproducible form.
     /// `predicate` returns `true` if the condition is satisfied (PASS), `false` if it is violated (FAIL).
     /// Shrinking searches for the simplest input that still causes violation (returns `false`).
-    pub fn shrink<F>(failing_input: &serde_json::Value, mut predicate: F) -> (serde_json::Value, u32)
+    pub fn shrink<F>(
+        failing_input: &serde_json::Value,
+        mut predicate: F,
+    ) -> (serde_json::Value, u32)
     where
         F: FnMut(&serde_json::Value) -> bool,
     {
@@ -265,9 +285,8 @@ mod tests {
         // Invariant: x >= 0. Failing inputs are x < 0.
         // If failing input is -100, minimal failing integer is -1.
         let failing = json!(-100);
-        let (shrunk, steps) = PropertyEngine::shrink(&failing, |v| {
-            v.as_i64().map_or(false, |x| x >= 0)
-        });
+        let (shrunk, steps) =
+            PropertyEngine::shrink(&failing, |v| v.as_i64().is_some_and(|x| x >= 0));
 
         assert_eq!(shrunk, json!(-1));
         assert!(steps > 0);
@@ -277,9 +296,8 @@ mod tests {
     fn test_property_string_shrinking() {
         // Invariant: string does not contain 'X'. Failing contains 'X'.
         let failing = json!("hello_world_X_long_string");
-        let (shrunk, _) = PropertyEngine::shrink(&failing, |v| {
-            v.as_str().map_or(false, |s| !s.contains('X'))
-        });
+        let (shrunk, _) =
+            PropertyEngine::shrink(&failing, |v| v.as_str().is_some_and(|s| !s.contains('X')));
 
         // The shrink function now passes through strings, so it doesn't shrink
         assert!(shrunk.as_str().unwrap().contains('X'));

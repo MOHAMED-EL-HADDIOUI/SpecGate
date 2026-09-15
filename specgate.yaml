@@ -20,24 +20,32 @@ requirements:
   - id: deterministic-verification
     type: invariant
     description: "Given identical inputs (spec, code, seed), verification produces identical results"
+    expression: "chain_hash(run_a) == chain_hash(run_b)"
     severity: critical
 
   - id: no-false-pass
     type: invariant
     description: "INCONCLUSIVE status must never be converted to PASS"
+    expression: "gate(INCONCLUSIVE) == INCONCLUSIVE"
     severity: critical
 
   - id: sandbox-isolation
     type: property
     description: "Untrusted code executes in isolated sandbox with resource limits"
+    expression: "sandbox.network_enabled == false"
     severity: critical
 
   - id: evidence-integrity
     type: property
     description: "Evidence bundles are cryptographically chained and tamper-evident"
+    expression: "chain_hash != previous_chain_hash"
     severity: high
 
   - id: build-success
     type: example
     description: "Workspace builds successfully without errors"
+    input:
+      command: "cargo check --workspace"
+    expected:
+      exit_code: 0
     severity: critical

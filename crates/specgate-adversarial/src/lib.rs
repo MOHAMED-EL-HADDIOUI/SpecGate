@@ -57,7 +57,10 @@ impl AdversarialEngine {
             let desc_lower = req.description.to_lowercase();
 
             // 1. Account enumeration protection attack
-            if id_lower.contains("enumeration") || desc_lower.contains("enumeration") || desc_lower.contains("never reveal") {
+            if id_lower.contains("enumeration")
+                || desc_lower.contains("enumeration")
+                || desc_lower.contains("never reveal")
+            {
                 attacks.push(AdversarialAttack {
                     id: format!("adv-enum-{}", req.id),
                     target_requirement: req.id.clone(),
@@ -79,7 +82,11 @@ impl AdversarialEngine {
             }
 
             // 2. Token single-use replay attack
-            if id_lower.contains("single-use") || id_lower.contains("replay") || desc_lower.contains("consumed once") || desc_lower.contains("only once") {
+            if id_lower.contains("single-use")
+                || id_lower.contains("replay")
+                || desc_lower.contains("consumed once")
+                || desc_lower.contains("only once")
+            {
                 attacks.push(AdversarialAttack {
                     id: format!("adv-replay-{}", req.id),
                     target_requirement: req.id.clone(),
@@ -101,7 +108,10 @@ impl AdversarialEngine {
             }
 
             // 3. Token expiration boundary attack
-            if id_lower.contains("expiration") || id_lower.contains("expire") || desc_lower.contains("expire") {
+            if id_lower.contains("expiration")
+                || id_lower.contains("expire")
+                || desc_lower.contains("expire")
+            {
                 attacks.push(AdversarialAttack {
                     id: format!("adv-expire-{}", req.id),
                     target_requirement: req.id.clone(),
@@ -123,27 +133,66 @@ impl AdversarialEngine {
                     id: format!("adv-ratelimit-{}", req.id),
                     target_requirement: req.id.clone(),
                     vector: AttackVector::RateLimitStress,
-                    description: "Rapid burst attack exceeding request limits to verify HTTP 429 response".to_string(),
-                    steps: vec![
-                        AttackStep {
-                            action: "BURST POST /reset 10x".to_string(),
-                            payload: json!({ "ip": "192.168.1.50", "count": 10 }),
-                            expected_assertion: "status == 429".to_string(),
-                        },
-                    ],
+                    description:
+                        "Rapid burst attack exceeding request limits to verify HTTP 429 response"
+                            .to_string(),
+                    steps: vec![AttackStep {
+                        action: "BURST POST /reset 10x".to_string(),
+                        payload: json!({ "ip": "192.168.1.50", "count": 10 }),
+                        expected_assertion: "status == 429".to_string(),
+                    }],
                 });
             }
 
-            // 5. Numerical / boundary fuzzing
+            // 5. Illegal state-transition attack from requirement text
+            if id_lower.contains("transition")
+                || id_lower.contains("state")
+                || id_lower.contains("cancel")
+                || desc_lower.contains("transition")
+                || desc_lower.contains("state machine")
+                || desc_lower.contains("illegal")
+                || (desc_lower.contains("cancel") && desc_lower.contains("paid"))
+                || desc_lower.contains("refund")
+            {
+                attacks.push(AdversarialAttack {
+                    id: format!("adv-statemachine-{}", req.id),
+                    target_requirement: req.id.clone(),
+                    vector: AttackVector::IllegalStateTransition,
+                    description: "Attempt forbidden state transition guarded by the requirement"
+                        .to_string(),
+                    steps: vec![AttackStep {
+                        action: "TRANSITION paid -> cancelled".to_string(),
+                        payload: json!({ "from": "paid", "to": "cancelled" }),
+                        expected_assertion: "TRANSITION_REJECTED".to_string(),
+                    }],
+                });
+            }
+
+            // 6. Numerical / boundary fuzzing
             if let Some(ref expr) = req.expression {
-                if expr.contains('>') || expr.contains('<') || expr.contains("==") {
-                    let boundary_candidates = [json!(0), json!(-1), json!(i64::MAX), json!(i64::MIN), json!(-100)];
-                    let chosen = boundary_candidates[rng.gen_range(0..boundary_candidates.len())].clone();
+                if expr.contains('>')
+                    || expr.contains('<')
+                    || expr.contains("==")
+                    || expr.contains("!=")
+                    || expr.contains('!')
+                {
+                    let boundary_candidates = [
+                        json!(0),
+                        json!(-1),
+                        json!(i64::MAX),
+                        json!(i64::MIN),
+                        json!(-100),
+                    ];
+                    let chosen =
+                        boundary_candidates[rng.gen_range(0..boundary_candidates.len())].clone();
                     attacks.push(AdversarialAttack {
                         id: format!("adv-bound-{}-{}", req.id, rng.gen::<u16>()),
                         target_requirement: req.id.clone(),
                         vector: AttackVector::BoundaryFuzz,
-                        description: format!("Boundary attack targeting invariant expression '{}'", expr),
+                        description: format!(
+                            "Boundary attack targeting invariant expression '{}'",
+                            expr
+                        ),
                         steps: vec![AttackStep {
                             action: "EVALUATE_BOUNDARY".to_string(),
                             payload: chosen,
@@ -154,7 +203,7 @@ impl AdversarialEngine {
             }
         }
 
-        // 6. State Machine Illegal Transition Attacks
+        // 7. State Machine Illegal Transition Attacks
         if let Some(ref sm) = spec.state_machine {
             attacks.extend(Self::generate_state_machine_attacks(sm));
         }
@@ -178,14 +227,15 @@ impl AdversarialEngine {
                         id: format!("adv-sm-{}-to-{}", from_state, to_state),
                         target_requirement: "state-machine".to_string(),
                         vector: AttackVector::IllegalStateTransition,
-                        description: format!("Attempt illegal state transition: '{}' -> '{}'", from_state, to_state),
-                        steps: vec![
-                            AttackStep {
-                                action: format!("TRANSITION {} -> {}", from_state, to_state),
-                                payload: json!({ "from": from_state, "to": to_state }),
-                                expected_assertion: "TRANSITION_REJECTED".to_string(),
-                            },
-                        ],
+                        description: format!(
+                            "Attempt illegal state transition: '{}' -> '{}'",
+                            from_state, to_state
+                        ),
+                        steps: vec![AttackStep {
+                            action: format!("TRANSITION {} -> {}", from_state, to_state),
+                            payload: json!({ "from": from_state, "to": to_state }),
+                            expected_assertion: "TRANSITION_REJECTED".to_string(),
+                        }],
                     });
                 }
             }
@@ -212,7 +262,8 @@ mod tests {
             requirements: vec![Requirement {
                 id: "no-enumeration".to_string(),
                 req_type: RequirementType::Invariant,
-                description: "Reset requests reveal no information about account existence".to_string(),
+                description: "Reset requests reveal no information about account existence"
+                    .to_string(),
                 expression: None,
                 target: None,
                 input: None,

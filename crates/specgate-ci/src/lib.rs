@@ -26,6 +26,7 @@ pub trait CIProvider: Send + Sync {
 }
 
 /// GitHub Actions CI integration.
+#[derive(Debug, Clone, Copy, Default)]
 pub struct GitHubActionsProvider;
 
 impl GitHubActionsProvider {
@@ -59,7 +60,11 @@ impl CIProvider for GitHubActionsProvider {
                 .open(output_path)?;
             writeln!(file, "gate_status={}", bundle.status)?;
             writeln!(file, "run_id={}", bundle.run_id)?;
-            writeln!(file, "counterexamples_count={}", bundle.counterexamples.len())?;
+            writeln!(
+                file,
+                "counterexamples_count={}",
+                bundle.counterexamples.len()
+            )?;
             writeln!(file, "properties_passed={}", bundle.properties_passed)?;
             writeln!(file, "properties_failed={}", bundle.properties_failed)?;
             writeln!(file, "chain_hash={}", bundle.chain_hash)?;
@@ -94,12 +99,12 @@ impl CIProvider for GitHubActionsProvider {
             _ => ("⚠️", "INCONCLUSIVE", "⚠️ **Verification inconclusive.** Human review required before merging."),
         };
 
-        let mut md = format!(
-            "## {} SPEC GATE — {}\n\n",
-            icon, title
-        );
+        let mut md = format!("## {} SPEC GATE — {}\n\n", icon, title);
 
-        md.push_str(&format!("**Specification:** `{}` (v{})\n", bundle.spec_id, bundle.spec_version));
+        md.push_str(&format!(
+            "**Specification:** `{}` (v{})\n",
+            bundle.spec_id, bundle.spec_version
+        ));
         md.push_str(&format!("**Commit:** `{}`\n", bundle.commit));
         md.push_str(&format!("**Run ID:** `{}`\n", bundle.run_id));
         md.push_str(&format!("**Result:** {} {}\n\n", icon, bundle.status));
@@ -107,21 +112,62 @@ impl CIProvider for GitHubActionsProvider {
         md.push_str("### 📊 Verification Evidence\n\n");
         md.push_str("| Metric | Passed | Total | Status |\n");
         md.push_str("| :--- | :---: | :---: | :---: |\n");
-        md.push_str(&format!("| **Properties** | {} | {} | {} |\n", bundle.properties_passed, bundle.properties_total, if bundle.properties_failed == 0 { "✅ PASS" } else { "❌ FAIL" }));
-        md.push_str(&format!("| **Invariants** | {} | {} | {} |\n", bundle.invariants_passed, bundle.invariants_total, if bundle.invariants_failed == 0 { "✅ PASS" } else { "❌ FAIL" }));
-        md.push_str(&format!("| **Contracts** | {} | {} | {} |\n", bundle.contracts_passed, bundle.contracts_total, if bundle.contracts_failed == 0 { "✅ PASS" } else { "❌ FAIL" }));
-        md.push_str(&format!("| **Counterexamples** | **{}** | - | {} |\n\n", bundle.counterexamples.len(), if bundle.counterexamples.is_empty() { "None" } else { "🚨 Found" }));
+        md.push_str(&format!(
+            "| **Properties** | {} | {} | {} |\n",
+            bundle.properties_passed,
+            bundle.properties_total,
+            if bundle.properties_failed == 0 {
+                "✅ PASS"
+            } else {
+                "❌ FAIL"
+            }
+        ));
+        md.push_str(&format!(
+            "| **Invariants** | {} | {} | {} |\n",
+            bundle.invariants_passed,
+            bundle.invariants_total,
+            if bundle.invariants_failed == 0 {
+                "✅ PASS"
+            } else {
+                "❌ FAIL"
+            }
+        ));
+        md.push_str(&format!(
+            "| **Contracts** | {} | {} | {} |\n",
+            bundle.contracts_passed,
+            bundle.contracts_total,
+            if bundle.contracts_failed == 0 {
+                "✅ PASS"
+            } else {
+                "❌ FAIL"
+            }
+        ));
+        md.push_str(&format!(
+            "| **Counterexamples** | **{}** | - | {} |\n\n",
+            bundle.counterexamples.len(),
+            if bundle.counterexamples.is_empty() {
+                "None"
+            } else {
+                "🚨 Found"
+            }
+        ));
 
         if !bundle.failures.is_empty() {
             md.push_str("### ❌ Violations Discovered\n\n");
             for fail in &bundle.failures {
-                md.push_str(&format!("- ❌ **`{}`** ({:?}): {}\n", fail.requirement_id, fail.category, fail.message));
+                md.push_str(&format!(
+                    "- ❌ **`{}`** ({:?}): {}\n",
+                    fail.requirement_id, fail.category, fail.message
+                ));
                 if let Some(ref cex) = fail.counterexample {
                     md.push_str(&format!("  - **Input:** `{}`\n", cex.input));
                     md.push_str(&format!("  - **Expected:** `{}`\n", cex.expected));
                     md.push_str(&format!("  - **Observed:** `{}`\n", cex.observed));
                     if cex.minimized {
-                        md.push_str(&format!("  - *(Shrunk to minimal failing case in {} steps)*\n", cex.shrunk_steps));
+                        md.push_str(&format!(
+                            "  - *(Shrunk to minimal failing case in {} steps)*\n",
+                            cex.shrunk_steps
+                        ));
                     }
                 }
             }
@@ -129,14 +175,21 @@ impl CIProvider for GitHubActionsProvider {
         }
 
         md.push_str(&format!("{}\n\n", merge_msg));
-        md.push_str(&format!("🔒 **Tamper-Evident Chain Hash:** `{}`\n", bundle.chain_hash));
-        md.push_str(&format!("🔁 **Reproduce Locally:** `specgate replay {}`\n", bundle.run_id));
+        md.push_str(&format!(
+            "🔒 **Tamper-Evident Chain Hash:** `{}`\n",
+            bundle.chain_hash
+        ));
+        md.push_str(&format!(
+            "🔁 **Reproduce Locally:** `specgate replay {}`\n",
+            bundle.run_id
+        ));
 
         md
     }
 }
 
 /// GitLab CI integration generating Code Quality reports.
+#[derive(Debug, Clone, Copy, Default)]
 pub struct GitLabCIProvider;
 
 impl GitLabCIProvider {
@@ -227,6 +280,9 @@ mod tests {
             contracts_total: 0,
             contracts_passed: 0,
             contracts_failed: 0,
+            adversarial_total: 0,
+            adversarial_failed: 0,
+            tasks_skipped: 0,
             counterexamples: vec![],
             failures: vec![],
             task_results: vec![],

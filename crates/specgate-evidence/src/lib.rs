@@ -209,7 +209,8 @@ impl EvidenceStore {
 
     pub fn get_latest_chain_hash(&self) -> Result<Option<String>, EvidenceError> {
         let conn = Connection::open(&self.db_path)?;
-        let mut stmt = conn.prepare("SELECT chain_hash FROM runs ORDER BY timestamp DESC LIMIT 1")?;
+        let mut stmt =
+            conn.prepare("SELECT chain_hash FROM runs ORDER BY timestamp DESC LIMIT 1")?;
         let mut rows = stmt.query([])?;
 
         if let Some(row) = rows.next()? {
@@ -267,7 +268,9 @@ impl EvidenceStore {
     /// Verifies the cryptographic integrity of the entire audit chain.
     pub fn verify_audit_chain(&self) -> Result<bool, EvidenceError> {
         let conn = Connection::open(&self.db_path)?;
-        let mut stmt = conn.prepare("SELECT raw_bundle, previous_chain_hash, chain_hash FROM runs ORDER BY timestamp ASC")?;
+        let mut stmt = conn.prepare(
+            "SELECT raw_bundle, previous_chain_hash, chain_hash FROM runs ORDER BY timestamp ASC",
+        )?;
         let rows = stmt.query_map([], |row| {
             let raw: String = row.get(0)?;
             let prev: Option<String> = row.get(1)?;
@@ -293,7 +296,10 @@ pub struct ReplayEngine;
 
 impl ReplayEngine {
     /// Compares an original evidence bundle against a replayed run.
-    pub fn check_reproducibility(original: &EvidenceBundle, replayed: &EvidenceBundle) -> Result<(), EvidenceError> {
+    pub fn check_reproducibility(
+        original: &EvidenceBundle,
+        replayed: &EvidenceBundle,
+    ) -> Result<(), EvidenceError> {
         if original.status != replayed.status {
             return Err(EvidenceError::Integrity(format!(
                 "NON_REPRODUCIBLE: Original status was {:?}, replayed run resulted in {:?}",
@@ -340,6 +346,9 @@ mod tests {
             contracts_total: 0,
             contracts_passed: 0,
             contracts_failed: 0,
+            adversarial_total: 0,
+            adversarial_failed: 0,
+            tasks_skipped: 0,
             counterexamples: vec![],
             failures: vec![],
             task_results: vec![],

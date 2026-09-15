@@ -2,9 +2,7 @@
 
 use chrono::Utc;
 use serde_json::json;
-use specgate_core::{
-    RequirementType, Specification, TaskType, VerificationPlan, VerificationTask,
-};
+use specgate_core::{RequirementType, Specification, TaskType, VerificationPlan, VerificationTask};
 use thiserror::Error;
 use uuid::Uuid;
 
@@ -31,7 +29,9 @@ impl SpecCompiler {
             let task_type = match req.req_type {
                 RequirementType::Invariant => TaskType::InvariantCheck,
                 RequirementType::Property => TaskType::PropertyCheck,
-                RequirementType::Precondition | RequirementType::Postcondition => TaskType::InvariantCheck,
+                RequirementType::Precondition | RequirementType::Postcondition => {
+                    TaskType::InvariantCheck
+                }
                 RequirementType::Example => TaskType::PropertyCheck,
                 RequirementType::Contract => TaskType::ContractCheck,
                 RequirementType::SecurityConstraint => TaskType::InvariantCheck,
@@ -39,7 +39,11 @@ impl SpecCompiler {
             };
 
             let primary_target = req.target.clone().unwrap_or_else(|| {
-                spec.target.paths.first().cloned().unwrap_or_else(|| ".".to_string())
+                spec.target
+                    .paths
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| ".".to_string())
             });
 
             let params = json!({
@@ -61,7 +65,9 @@ impl SpecCompiler {
             });
 
             // If property or invariant, generate an adversarial fuzzing task
-            if req.req_type == RequirementType::Invariant || req.req_type == RequirementType::Property {
+            if req.req_type == RequirementType::Invariant
+                || req.req_type == RequirementType::Property
+            {
                 tasks.push(VerificationTask {
                     id: format!("adversarial-{}", req.id),
                     requirement_id: req.id.clone(),
@@ -113,7 +119,12 @@ impl SpecCompiler {
 
         // 4. Add mutation testing verification task to assess spec rigor
         if !spec.requirements.is_empty() {
-            let primary_target = spec.target.paths.first().cloned().unwrap_or_else(|| ".".to_string());
+            let primary_target = spec
+                .target
+                .paths
+                .first()
+                .cloned()
+                .unwrap_or_else(|| ".".to_string());
             tasks.push(VerificationTask {
                 id: "task-mutation-testing".to_string(),
                 requirement_id: "spec-mutation-coverage".to_string(),

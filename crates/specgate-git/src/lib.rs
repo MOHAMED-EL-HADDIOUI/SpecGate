@@ -78,7 +78,8 @@ impl GitDiffAnalyzer {
         let mut report = DiffReport::default();
         let mut current_file: Option<ChangedFile> = None;
 
-        let hunk_header_re = Regex::new(r"^@@\s*-(\d+)(?:,(\d+))?\s*\+(\d+)(?:,(\d+))?\s*@@(.*)$").unwrap();
+        let hunk_header_re =
+            Regex::new(r"^@@\s*-(\d+)(?:,(\d+))?\s*\+(\d+)(?:,(\d+))?\s*@@(.*)$").unwrap();
         let func_decl_re = Regex::new(r"^\s*(?:def|async\s+def|function|async\s+function|fn|pub\s+fn|class)\s+([a-zA-Z0-9_]+)").unwrap();
 
         for line in diff_text.lines() {
@@ -206,7 +207,11 @@ impl TraceabilityEngine {
         let changed_paths = diff.affected_paths();
 
         for req in &spec.requirements {
-            let req_target = req.target.as_ref().cloned().or_else(|| spec.target.paths.first().cloned());
+            let req_target = req
+                .target
+                .as_ref()
+                .cloned()
+                .or_else(|| spec.target.paths.first().cloned());
             let mut matched_paths = Vec::new();
             let mut matched_funcs = Vec::new();
             let mut directly_affected = false;
@@ -254,7 +259,11 @@ pub fn compute_source_hash<P: AsRef<Path>>(root: P) -> Result<String, GitError> 
                 let path = entry.path();
                 let file_name = entry.file_name().to_string_lossy().to_string();
 
-                if file_name.starts_with('.') || file_name == "target" || file_name == "node_modules" || file_name == "__pycache__" {
+                if file_name.starts_with('.')
+                    || file_name == "target"
+                    || file_name == "node_modules"
+                    || file_name == "__pycache__"
+                {
                     continue;
                 }
 
@@ -295,6 +304,8 @@ index e69de29..b1b2b3b 100644
         assert_eq!(report.files.len(), 1);
         assert_eq!(report.files[0].path, "src/auth/reset.py");
         assert!(report.files[0].is_security_sensitive);
-        assert!(report.files[0].modified_functions.contains(&"reset_password".to_string()));
+        assert!(report.files[0]
+            .modified_functions
+            .contains(&"reset_password".to_string()));
     }
 }
